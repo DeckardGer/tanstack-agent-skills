@@ -65,7 +65,7 @@ export const requireAuthWithReturn = createServerFn()
 
 // Redirect after mutation
 export const createPost = createServerFn({ method: 'POST' })
-  .inputValidator(createPostSchema)
+  .validator(createPostSchema)
   .handler(async ({ data }) => {
     const post = await db.posts.create({ data })
     throw redirect({ to: '/posts/$postId', params: { postId: post.id } })

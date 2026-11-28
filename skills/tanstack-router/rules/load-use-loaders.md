@@ -93,7 +93,7 @@ const postQueryOptions = (postId: string) =>
 export const Route = createFileRoute('/posts/$postId')({
   loader: async ({ params, context: { queryClient } }) => {
     // Ensure data is in cache before render
-    await queryClient.ensureQueryData(postQueryOptions(params.postId))
+    await queryClient.query(postQueryOptions(params.postId))
   },
   component: PostDetailPage,
 })

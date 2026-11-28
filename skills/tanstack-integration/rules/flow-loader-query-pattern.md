@@ -1,10 +1,10 @@
-# flow-loader-query-pattern: Use Loaders with ensureQueryData
+# flow-loader-query-pattern: Use Loaders with `queryClient.query`
 
 ## Priority: HIGH
 
 ## Explanation
 
-The recommended pattern combines TanStack Router's loaders with TanStack Query's `ensureQueryData`. Loaders prefetch data during navigation, while Query manages caching and updates. Use `useSuspenseQuery` in components since data is guaranteed.
+The recommended pattern combines TanStack Router's loaders with TanStack Query's `queryClient.query` (which replaces the deprecated `ensureQueryData` in v5.107+). Loaders prefetch data during navigation, while Query manages caching and updates. Use `useSuspenseQuery` in components since data is guaranteed.
 
 ## Bad Example
 
@@ -56,7 +56,7 @@ import { postQueries } from '@/lib/queries/posts'
 export const Route = createFileRoute('/posts')({
   loader: async ({ context: { queryClient } }) => {
     // Prefetch in loader - runs during navigation
-    await queryClient.ensureQueryData(postQueries.all())
+    await queryClient.query(postQueries.all())
   },
   component: PostsPage,
 })
@@ -71,7 +71,7 @@ function PostsPage() {
 // routes/posts/$postId.tsx
 export const Route = createFileRoute('/posts/$postId')({
   loader: async ({ params, context: { queryClient } }) => {
-    await queryClient.ensureQueryData(postQueries.detail(params.postId))
+    await queryClient.query(postQueries.detail(params.postId))
   },
   component: PostDetailPage,
 })
@@ -91,9 +91,9 @@ export const Route = createFileRoute('/dashboard')({
   loader: async ({ context: { queryClient } }) => {
     // Load multiple queries in parallel
     await Promise.all([
-      queryClient.ensureQueryData(statsQueries.overview()),
-      queryClient.ensureQueryData(activityQueries.recent()),
-      queryClient.ensureQueryData(userQueries.current()),
+      queryClient.query(statsQueries.overview()),
+      queryClient.query(activityQueries.recent()),
+      queryClient.query(userQueries.current()),
     ])
   },
   component: DashboardPage,
@@ -121,11 +121,11 @@ function DashboardPage() {
 export const Route = createFileRoute('/posts/$postId')({
   loader: async ({ params, context: { queryClient } }) => {
     // Critical data - await it
-    await queryClient.ensureQueryData(postQueries.detail(params.postId))
+    await queryClient.query(postQueries.detail(params.postId))
 
     // Non-critical - prefetch but don't await
-    queryClient.prefetchQuery(postQueries.comments(params.postId))
-    queryClient.prefetchQuery(postQueries.related(params.postId))
+    queryClient.query(postQueries.comments(params.postId)).catch(() => {})
+    queryClient.query(postQueries.related(params.postId)).catch(() => {})
   },
   component: PostPage,
 })
@@ -159,7 +159,7 @@ Router matches route
        ↓
 loader() executes
        ↓
-ensureQueryData() checks cache
+queryClient.query() checks cache
        ↓
 Fresh cache? → Return cached     Stale/missing? → Fetch and cache
        ↓                                    ↓
@@ -170,7 +170,7 @@ useSuspenseQuery returns data     useSuspenseQuery returns data
 
 ## Context
 
-- `ensureQueryData` respects staleTime - won't refetch fresh data
+- `queryClient.query` respects staleTime - won't refetch fresh data
 - `useSuspenseQuery` throws promise to Suspense if data missing
 - Loaders enable preloading on link hover
 - This pattern eliminates loading waterfalls

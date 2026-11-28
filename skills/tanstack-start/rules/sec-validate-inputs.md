@@ -4,7 +4,7 @@
 
 ## Explanation
 
-All data crossing the client/server boundary must be validated. Server functions accept arbitrary input from the network — never trust it. Use `.inputValidator()` with schema libraries like Zod to validate and type inputs before processing.
+All data crossing the client/server boundary must be validated. Server functions accept arbitrary input from the network — never trust it. Use `.validator()` with schema libraries like Zod to validate and type inputs before processing.
 
 ## Bad Example
 
@@ -21,7 +21,7 @@ export const updateUser = createServerFn({ method: 'POST' })
 
 // Type-only validation - no runtime checks
 export const createPost = createServerFn({ method: 'POST' })
-  .inputValidator((data: { title: string; content: string }) => data)
+  .validator((data: { title: string; content: string }) => data)
   .handler(async ({ data }) => {
     // TypeScript types don't exist at runtime
     // data.title could be a number, null, or a 10MB string
@@ -44,7 +44,7 @@ const updateUserSchema = z.object({
 })
 
 export const updateUser = createServerFn({ method: 'POST' })
-  .inputValidator(updateUserSchema)
+  .validator(updateUserSchema)
   .handler(async ({ data }) => {
     // data is validated and typed: { id: string, name: string, email: string }
     return db.users.update({
@@ -61,7 +61,7 @@ const createPostSchema = z.object({
 })
 
 export const createPost = createServerFn({ method: 'POST' })
-  .inputValidator(createPostSchema)
+  .validator(createPostSchema)
   .handler(async ({ data }) => {
     return db.posts.create({ data })
   })
@@ -71,7 +71,7 @@ export const createPost = createServerFn({ method: 'POST' })
 
 ```tsx
 export const submitForm = createServerFn({ method: 'POST' })
-  .inputValidator((data) => {
+  .validator((data) => {
     if (!(data instanceof FormData)) {
       throw new Error('Expected FormData')
     }
@@ -95,8 +95,8 @@ export const submitForm = createServerFn({ method: 'POST' })
 
 ## Context
 
-- `.inputValidator()` runs before the handler — invalid data never reaches your logic
-- Zod schemas can be passed directly to `.inputValidator()`
+- `.validator()` runs before the handler — invalid data never reaches your logic
+- Zod schemas can be passed directly to `.validator()`
 - Custom validator functions work too: `(data) => validatedData`
 - Validation errors are automatically serialized to the client
 - Always constrain string lengths to prevent abuse

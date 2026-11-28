@@ -17,7 +17,7 @@ import { apiClient } from '~/lib/api'            // Hard to mock in tests
 export const Route = createFileRoute('/posts')({
   loader: async () => {
     const posts = await apiClient.getPosts()      // Can't swap implementation
-    await queryClient.ensureQueryData(postsQuery)  // Tight coupling to singleton
+    await queryClient.query(postsQuery)  // Tight coupling to singleton
     return posts
   },
 })
@@ -56,7 +56,7 @@ const router = createRouter({
 export const Route = createFileRoute('/posts')({
   loader: ({ context: { queryClient, apiClient } }) => {
     // Dependencies come from context — no direct imports
-    return queryClient.ensureQueryData({
+    return queryClient.query({
       queryKey: ['posts'],
       queryFn: () => apiClient.getPosts(),
     })

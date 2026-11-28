@@ -117,8 +117,8 @@ const router = createRouter({
 // Route loader uses TanStack Query
 export const Route = createFileRoute('/posts/$postId')({
   loader: async ({ params, context: { queryClient } }) => {
-    // ensureQueryData respects TanStack Query's staleTime
-    await queryClient.ensureQueryData(postQueries.detail(params.postId))
+    // queryClient.query respects TanStack Query's staleTime
+    await queryClient.query(postQueries.detail(params.postId))
   },
 })
 ```

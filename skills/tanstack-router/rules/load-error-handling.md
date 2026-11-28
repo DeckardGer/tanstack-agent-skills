@@ -74,7 +74,7 @@ import { useQueryErrorResetBoundary } from '@tanstack/react-query'
 
 export const Route = createFileRoute('/posts/$postId')({
   loader: ({ params, context: { queryClient } }) =>
-    queryClient.ensureQueryData(postQueryOptions(params.postId)),
+    queryClient.query(postQueryOptions(params.postId)),
   errorComponent: PostError,
 })
 

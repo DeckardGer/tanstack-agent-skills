@@ -67,7 +67,7 @@ export const getProfile = createServerFn()
 
 export const updateProfile = createServerFn({ method: 'POST' })
   .middleware([authMiddleware])
-  .inputValidator(updateProfileSchema)
+  .validator(updateProfileSchema)
   .handler(async ({ data, context }) => {
     return db.users.update({
       where: { id: context.user.id },
@@ -120,7 +120,7 @@ const adminMiddleware = createMiddleware({ type: 'function' })
 
 export const deleteUser = createServerFn({ method: 'POST' })
   .middleware([adminMiddleware])
-  .inputValidator(z.object({ userId: z.string() }))
+  .validator(z.object({ userId: z.string() }))
   .handler(async ({ data }) => {
     await db.users.delete({ where: { id: data.userId } })
   })

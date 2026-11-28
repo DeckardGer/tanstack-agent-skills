@@ -14,10 +14,10 @@ export const Route = createFileRoute('/dashboard')({
   loader: async ({ context: { queryClient } }) => {
     // All of these must complete before ANY HTML is sent
     await Promise.all([
-      queryClient.ensureQueryData(userQueries.profile()),      // 200ms
-      queryClient.ensureQueryData(dashboardQueries.stats()),   // 500ms
-      queryClient.ensureQueryData(activityQueries.recent()),   // 300ms
-      queryClient.ensureQueryData(notificationQueries.all()),  // 400ms
+      queryClient.query(userQueries.profile()),      // 200ms
+      queryClient.query(dashboardQueries.stats()),   // 500ms
+      queryClient.query(activityQueries.recent()),   // 300ms
+      queryClient.query(notificationQueries.all()),  // 400ms
     ])
     // TTFB: 500ms (slowest query)
   },
@@ -31,12 +31,12 @@ export const Route = createFileRoute('/dashboard')({
 export const Route = createFileRoute('/dashboard')({
   loader: async ({ context: { queryClient } }) => {
     // Only await critical above-the-fold data
-    await queryClient.ensureQueryData(userQueries.profile())
+    await queryClient.query(userQueries.profile())
 
     // Start fetching but don't await
-    queryClient.prefetchQuery(dashboardQueries.stats())
-    queryClient.prefetchQuery(activityQueries.recent())
-    queryClient.prefetchQuery(notificationQueries.all())
+    queryClient.query(dashboardQueries.stats()).catch(() => {})
+    queryClient.query(activityQueries.recent()).catch(() => {})
+    queryClient.query(notificationQueries.all()).catch(() => {})
 
     // HTML starts streaming immediately after profile loads
     // TTFB: 200ms
@@ -120,11 +120,11 @@ function LeftColumn() {
 export const Route = createFileRoute('/posts/$postId')({
   loader: async ({ params, context: { queryClient } }) => {
     // Critical: post content (await)
-    await queryClient.ensureQueryData(postQueries.detail(params.postId))
+    await queryClient.query(postQueries.detail(params.postId))
 
     // Start but don't block: comments, related posts
-    queryClient.prefetchQuery(commentQueries.forPost(params.postId))
-    queryClient.prefetchQuery(postQueries.related(params.postId))
+    queryClient.query(commentQueries.forPost(params.postId)).catch(() => {})
+    queryClient.query(postQueries.related(params.postId)).catch(() => {})
   },
   component: PostPage,
 })

@@ -4,7 +4,7 @@
 
 ## Explanation
 
-Prefetch query data in route loaders so it's available instantly when the page renders. Use `ensureQueryData` for critical data that should block navigation, and `prefetchQuery` for non-critical data that can load in the background.
+Prefetch query data in route loaders so it's available instantly when the page renders. Await `queryClient.query(...)` for critical data that should block navigation, and start `queryClient.query(...).catch(noop)` without awaiting for non-critical data that can load in the background.
 
 ## Bad Example
 
@@ -33,16 +33,16 @@ function PostPage() {
 export const Route = createFileRoute('/posts/$postId')({
   loader: async ({ params, context: { queryClient } }) => {
     // Critical data — block navigation until loaded
-    await queryClient.ensureQueryData({
+    await queryClient.query({
       queryKey: ['post', params.postId],
       queryFn: () => fetchPost(params.postId),
     })
 
     // Non-critical — prefetch but don't block navigation
-    queryClient.prefetchQuery({
+    queryClient.query({
       queryKey: ['post-comments', params.postId],
       queryFn: () => fetchComments(params.postId),
-    })
+    }).catch(() => {})
   },
   component: PostPage,
 })
@@ -77,11 +77,11 @@ function PostPage() {
 loader: async ({ params, context: { queryClient } }) => {
   // Prefetch multiple independent queries in parallel
   await Promise.all([
-    queryClient.ensureQueryData({
+    queryClient.query({
       queryKey: ['post', params.postId],
       queryFn: () => fetchPost(params.postId),
     }),
-    queryClient.ensureQueryData({
+    queryClient.query({
       queryKey: ['author', params.postId],
       queryFn: () => fetchAuthor(params.postId),
     }),
@@ -91,8 +91,8 @@ loader: async ({ params, context: { queryClient } }) => {
 
 ## Context
 
-- `ensureQueryData` returns cached data if available, only fetches on cache miss
-- `prefetchQuery` never throws — failed prefetches silently retry when the component mounts
+- `queryClient.query` returns fresh cached data and fetches when the cache is missing or stale; add `staleTime: 'static'` to fetch only on a cache miss
+- With `.catch(noop)` a failed background fetch never throws; the component's query retries when it mounts
 - Without a `staleTime` above 0, prefetched data is immediately stale and refetches on mount
 - Set `staleTime` on the corresponding `useQuery` to prevent double-fetching
 - Use `queryOptions` factory to share configuration between loader and component

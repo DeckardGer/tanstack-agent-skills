@@ -1,25 +1,30 @@
-# pf-ensure-query-data: Use ensureQueryData for Conditional Prefetching
+# pf-ensure-query-data: Read the Cache First with `staleTime: 'static'`
 
 ## Priority: MEDIUM
 
 ## Explanation
 
-`ensureQueryData` checks the cache before fetching — it only makes a network request if the query doesn't exist in the cache. Unlike `prefetchQuery`, it returns the data and throws on error. Use it in route loaders where you need to guarantee data exists.
+`queryClient.query(options)` is the one imperative read in TanStack Query v5.107+. It returns the data, throws on error, and respects the query's `staleTime`: it fetches when the cache is empty or stale, and returns cached data when it is fresh.
+
+When you want cached data whenever there is any, and a fetch only on a cache miss, pass `staleTime: 'static'`. That is exactly what the deprecated `ensureQueryData` did. Use it for data that does not change while the app is open, or where a stale value is fine until the next explicit refetch.
+
+`ensureQueryData`, `fetchQuery` and `prefetchQuery` are deprecated and will be removed in the next major version.
 
 ## Bad Example
 
 ```tsx
-// Always fetches, even when cache already has fresh data
+// Deprecated: will be removed in the next major version
 loader: async ({ params, context: { queryClient } }) => {
-  await queryClient.fetchQuery({
+  await queryClient.ensureQueryData({
     queryKey: ['post', params.postId],
     queryFn: () => fetchPost(params.postId),
   })
 }
 
-// prefetchQuery also refetches when staleTime is 0 (the default)
+// Refetches every time the loader runs when staleTime is 0 (the default),
+// even though the page would be fine with what is cached
 loader: async ({ params, context: { queryClient } }) => {
-  await queryClient.prefetchQuery({
+  await queryClient.query({
     queryKey: ['post', params.postId],
     queryFn: () => fetchPost(params.postId),
   })
@@ -30,42 +35,48 @@ loader: async ({ params, context: { queryClient } }) => {
 
 ```tsx
 loader: async ({ params, context: { queryClient } }) => {
-  // Only fetches if cache is empty — returns cached data otherwise
-  await queryClient.ensureQueryData({
+  // Returns cached data if there is any; fetches only on a cache miss
+  await queryClient.query({
     queryKey: ['post', params.postId],
     queryFn: () => fetchPost(params.postId),
+    staleTime: 'static',
   })
 }
 ```
 
-## Good Example: With revalidateIfStale
+## Good Example: Cached Now, Refreshed in the Background
 
 ```tsx
+import { noop } from '@tanstack/react-query'
+
 loader: async ({ params, context: { queryClient } }) => {
-  // Returns stale data immediately, triggers background refetch
-  await queryClient.ensureQueryData({
-    queryKey: ['post', params.postId],
-    queryFn: () => fetchPost(params.postId),
-    revalidateIfStale: true,
-  })
+  const options = postQueryOptions(params.postId)
+  // Render with whatever is cached (or wait for the first fetch)...
+  const post = await queryClient.query({ ...options, staleTime: 'static' })
+  // ...and refetch in the background if it is stale, without blocking or throwing
+  void queryClient.query(options).catch(noop)
+  return post
 }
 ```
 
 ## API Comparison
 
-| Method | Returns | On error | Cache hit (fresh) | Cache hit (stale) | Cache miss |
-|--------|---------|----------|-------------------|-------------------|------------|
-| `prefetchQuery` | `void` | Swallows | Skips fetch | Refetches | Fetches |
-| `fetchQuery` | `TData` | Throws | Skips fetch | Refetches | Fetches |
-| `ensureQueryData` | `TData` | Throws | Returns cached | Returns cached* | Fetches |
+| Call | Returns | On error | Cache hit (fresh) | Cache hit (stale) | Cache miss |
+|------|---------|----------|-------------------|-------------------|------------|
+| `query(options)` | `TData` | Throws | Returns cached | Refetches | Fetches |
+| `query({ ...options, staleTime: 'static' })` | `TData` | Throws | Returns cached | Returns cached | Fetches |
+| `query(options).catch(noop)` | `TData \| undefined` | Swallows | Returns cached | Refetches | Fetches |
 
-*With `revalidateIfStale: true`, returns stale data immediately and refetches in background.
+| Deprecated | Replace with |
+|------------|--------------|
+| `ensureQueryData(options)` | `query({ ...options, staleTime: 'static' })` |
+| `fetchQuery(options)` | `query(options)` |
+| `prefetchQuery(options)` | `query(options).catch(noop)` |
+| `ensureInfiniteQueryData` / `fetchInfiniteQuery` / `prefetchInfiniteQuery` | `infiniteQuery(...)`, the same way |
 
 ## Context
 
-- `ensureQueryData` is ideal for route loaders — fast cache hits, only fetches when needed
-- Default `revalidateIfStale` is `false` — stale data is returned without refetching
-- Use `prefetchQuery` for fire-and-forget prefetching where you don't need the data immediately
-- Use `fetchQuery` when you need the data and want to handle errors (e.g., responding with 404)
-- `ensureQueryData` internally calls `fetchQuery` on cache miss
-- Pair with `queryOptions` factory to share config between loader and component
+- In route loaders, `query(options)` is usually what you want: it respects the `staleTime` set in your `queryOptions`, so fresh data is reused and stale data is refreshed
+- Add `staleTime: 'static'` only where cached data should always win
+- `query()` does not retry unless `retry` is set (observers do), so a loader fails fast
+- Pair with a `queryOptions` factory to share the key and function between loader and component

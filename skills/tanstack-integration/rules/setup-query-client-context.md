@@ -18,7 +18,7 @@ import { queryClient } from '@/lib/query-client'
 export const Route = createFileRoute('/posts')({
   loader: async () => {
     // Using global - breaks SSR, harder to test
-    return queryClient.fetchQuery(postQueries.list())
+    return queryClient.query(postQueries.list())
   },
 })
 ```
@@ -80,7 +80,7 @@ declare module '@tanstack/react-router' {
 export const Route = createFileRoute('/posts')({
   loader: async ({ context: { queryClient } }) => {
     // Type-safe access to queryClient from context
-    await queryClient.ensureQueryData(postQueries.list())
+    await queryClient.query(postQueries.list())
   },
 })
 ```
@@ -101,7 +101,7 @@ export const Route = createRootRouteWithContext<RouterContext>()({
   component: RootComponent,
   beforeLoad: async ({ context }) => {
     // Prefetch auth or other global data
-    await context.queryClient.ensureQueryData(authQueryOptions)
+    await context.queryClient.query(authQueryOptions)
   },
 })
 

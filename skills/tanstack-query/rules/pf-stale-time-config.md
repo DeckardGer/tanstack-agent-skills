@@ -11,10 +11,10 @@ When prefetching data, you must set a `staleTime` above 0 on the corresponding `
 ```tsx
 // Prefetch in route loader
 loader: async ({ context: { queryClient } }) => {
-  await queryClient.prefetchQuery({
+  await queryClient.query({
     queryKey: ['posts'],
     queryFn: fetchPosts,
-  })
+  }).catch(() => {})
 }
 
 // Component — no staleTime set
@@ -40,7 +40,7 @@ const postsQueryOptions = queryOptions({
 
 // Loader uses the same options
 loader: async ({ context: { queryClient } }) => {
-  await queryClient.prefetchQuery(postsQueryOptions)
+  await queryClient.query(postsQueryOptions).catch(() => {})
 }
 
 // Component uses the same options — staleTime prevents double-fetch
@@ -77,6 +77,6 @@ With staleTime: 60s:
 
 - This is the most common prefetching mistake — always pair prefetch with appropriate `staleTime`
 - Use `queryOptions` to share the same config between prefetch and `useQuery`
-- `ensureQueryData` returns cached data regardless of staleness (with `revalidateIfStale: false`), but `useQuery` still refetches if stale
+- `queryClient.query({ ...options, staleTime: 'static' })` returns cached data regardless of staleness, but `useQuery` still refetches if stale
 - For SSR, set a global default `staleTime` above 0 to avoid double-fetching all queries
-- The `staleTime` passed to `prefetchQuery` only controls whether the prefetch itself runs — it does not affect the `useQuery` subscriber
+- The `staleTime` passed to `queryClient.query` only controls whether that call fetches — it does not affect the `useQuery` subscriber

@@ -74,11 +74,11 @@ function PostPage() {
 export const Route = createFileRoute('/posts/$postId')({
   loader: async ({ params, context: { queryClient } }) => {
     // Non-critical — prefetch without awaiting
-    queryClient.prefetchQuery(commentsQueryOptions(params.postId))
-    queryClient.prefetchQuery(recommendationsQueryOptions())
+    queryClient.query(commentsQueryOptions(params.postId)).catch(() => {})
+    queryClient.query(recommendationsQueryOptions()).catch(() => {})
 
     // Critical — await to prevent loading state
-    await queryClient.ensureQueryData(postQueryOptions(params.postId))
+    await queryClient.query(postQueryOptions(params.postId))
   },
   component: PostPage,
 })
@@ -109,5 +109,5 @@ function CommentsSection({ postId }: { postId: string }) {
 - Non-critical data: comments, recommendations, analytics, sidebar content — defer these
 - Deferred promises follow the same cache lifecycle as their loader
 - Works with SSR streaming — deferred data streams in as inline `<script>` tags
-- With TanStack Query, use `prefetchQuery` (not awaited) for deferred and `ensureQueryData` (awaited) for critical
+- With TanStack Query, start `queryClient.query(...).catch(noop)` without awaiting for deferred data, and await `queryClient.query(...)` for critical data
 - Wrap each deferred section in its own `<Suspense>` boundary for independent loading states

@@ -54,7 +54,7 @@ export const getCachedData = createServerFn()
 
 // Setting individual headers
 export const downloadFile = createServerFn()
-  .inputValidator((data: { filename: string }) => data)
+  .validator((data: { filename: string }) => data)
   .handler(async ({ data }) => {
     setResponseHeader('Content-Disposition', `attachment; filename="${data.filename}"`)
     setResponseHeader('Content-Type', 'application/octet-stream')

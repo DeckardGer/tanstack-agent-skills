@@ -19,7 +19,7 @@ const getPosts = createServerFn().handler(async () => {
 })
 
 const createPost = createServerFn({ method: 'POST' })
-  .inputValidator(createPostSchema)
+  .validator(createPostSchema)
   .handler(async ({ data }) => {
     return db.posts.create({ data })
   })
@@ -74,14 +74,14 @@ import { createServerFn } from '@tanstack/react-start'
 import { createPostSchema } from './posts.schema'
 
 export const getPosts = createServerFn()
-  .inputValidator((data: { offset: number; limit: number }) => data)
+  .validator((data: { offset: number; limit: number }) => data)
   .handler(async ({ data }) => {
     const { findPosts } = await import('./posts.server')
     return findPosts(data.offset, data.limit)
   })
 
 export const createPost = createServerFn({ method: 'POST' })
-  .inputValidator(createPostSchema)
+  .validator(createPostSchema)
   .handler(async ({ data }) => {
     const { insertPost } = await import('./posts.server')
     return insertPost(data)

@@ -1,22 +1,22 @@
-# load-ensure-query-data: Use ensureQueryData with TanStack Query
+# load-ensure-query-data: Await `queryClient.query` in Loaders
 
 ## Priority: HIGH
 
 ## Explanation
 
-When integrating TanStack Router with TanStack Query, use `queryClient.ensureQueryData()` in loaders instead of `prefetchQuery()`. This respects the cache, awaits data if missing, and returns the data for potential use.
+When integrating TanStack Router with TanStack Query, await `queryClient.query(options)` in loaders. It respects the query's `staleTime` (reuses fresh cached data, refetches stale data), awaits the data if it is missing, throws so the route's error boundary can show the failure, and returns the data for potential use. It replaces `ensureQueryData`, `fetchQuery` and `prefetchQuery`, which are deprecated in TanStack Query v5.107+.
 
 ## Bad Example
 
 ```tsx
-// Using prefetchQuery - doesn't return data, can't await stale check
+// Fire-and-forget (the old prefetchQuery) - doesn't wait, hides errors
 export const Route = createFileRoute('/posts/$postId')({
   loader: async ({ params, context: { queryClient } }) => {
-    // prefetchQuery never throws, swallows errors
-    queryClient.prefetchQuery({
+    // .catch swallows errors, and nothing awaits the fetch
+    queryClient.query({
       queryKey: ['posts', params.postId],
       queryFn: () => fetchPost(params.postId),
-    })
+    }).catch(() => {})
     // No await - might not complete before render
     // No return value to use
   },
@@ -44,12 +44,12 @@ const postQueryOptions = (postId: string) =>
 
 export const Route = createFileRoute('/posts/$postId')({
   loader: async ({ params, context: { queryClient } }) => {
-    // ensureQueryData:
+    // queryClient.query:
     // - Returns cached data if fresh
     // - Fetches and caches if missing or stale
     // - Awaits completion
     // - Throws on error (caught by error boundary)
-    await queryClient.ensureQueryData(postQueryOptions(params.postId))
+    await queryClient.query(postQueryOptions(params.postId))
   },
   component: PostPage,
 })
@@ -71,9 +71,9 @@ export const Route = createFileRoute('/dashboard')({
   loader: async ({ context: { queryClient } }) => {
     // Parallel data fetching
     await Promise.all([
-      queryClient.ensureQueryData(statsQueries.overview()),
-      queryClient.ensureQueryData(activityQueries.recent()),
-      queryClient.ensureQueryData(notificationQueries.unread()),
+      queryClient.query(statsQueries.overview()),
+      queryClient.query(activityQueries.recent()),
+      queryClient.query(notificationQueries.unread()),
     ])
   },
 })
@@ -85,14 +85,10 @@ export const Route = createFileRoute('/dashboard')({
 export const Route = createFileRoute('/users/$userId/posts')({
   loader: async ({ params, context: { queryClient } }) => {
     // First query needed for second
-    const user = await queryClient.ensureQueryData(
-      userQueries.detail(params.userId)
-    )
+    const user = await queryClient.query(userQueries.detail(params.userId))
 
     // Dependent query uses result
-    await queryClient.ensureQueryData(
-      postQueries.byAuthor(user.id)
-    )
+    await queryClient.query(postQueries.byAuthor(user.id))
   },
 })
 ```
@@ -135,17 +131,17 @@ export const router = createRouter({
 })
 ```
 
-## ensureQueryData vs prefetchQuery vs fetchQuery
+## Which Call
 
-| Method | Returns | Throws | Awaits | Use Case |
-|--------|---------|--------|--------|----------|
-| `ensureQueryData` | Data | Yes | Yes | Route loaders (recommended) |
-| `prefetchQuery` | void | No | Yes | Background prefetching |
-| `fetchQuery` | Data | Yes | Yes | When you need data immediately |
+| Call | Returns | Throws | Stale cache | Use Case |
+|------|---------|--------|-------------|----------|
+| `await query(options)` | Data | Yes | Refetches | Route loaders (recommended) |
+| `await query({ ...options, staleTime: 'static' })` | Data | Yes | Returns cached | Data that should never refetch on navigation (was `ensureQueryData`) |
+| `void query(options).catch(noop)` | Nothing awaited | No | Refetches | Background prefetching (was `prefetchQuery`) |
 
 ## Context
 
-- `ensureQueryData` is the recommended method for route loaders
+- `await queryClient.query(options)` is the recommended call for route loaders
 - Respects `staleTime` - won't refetch fresh cached data
 - Errors propagate to route error boundaries
 - Use `queryOptions()` factory for type-safe, reusable query definitions

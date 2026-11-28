@@ -90,7 +90,7 @@ import { z } from 'zod'
 
 // Middleware that validates common input patterns
 const workspaceMiddleware = createMiddleware({ type: 'function' })
-  .inputValidator(zodValidator(z.object({
+  .validator(zodValidator(z.object({
     workspaceId: z.string().uuid(),
   })))
   .server(async ({ next, data }) => {
@@ -115,7 +115,7 @@ export const getWorkspaceMembers = createServerFn()
 - `type: 'function'` distinguishes function middleware from request middleware
 - `.client()` runs on the client before the RPC call — use for headers, tokens, logging
 - `.server()` runs on the server when handling the call — use for auth, context, validation
-- `.inputValidator()` is only available on function middleware, not request middleware
+- `.validator()` is only available on function middleware, not request middleware
 - Use `@tanstack/zod-adapter`'s `zodValidator()` for middleware input validation
 - Function middleware can send custom headers via `next({ headers: {...} })`
 - Request middleware (`createMiddleware()` without `type`) runs on ALL server requests
