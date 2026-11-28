@@ -42,7 +42,7 @@ import { createServerFn } from '@tanstack/react-start'
 
 // Throw notFound in server functions
 const getPost = createServerFn()
-  .inputValidator((data: { id: string }) => data)
+  .validator((data: { id: string }) => data)
   .handler(async ({ data }) => {
     const post = await db.posts.findUnique({ where: { id: data.id } })
     if (!post) {

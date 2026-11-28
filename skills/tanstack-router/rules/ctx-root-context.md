@@ -24,7 +24,7 @@ import { queryClient } from '@/lib/query-client'  // Import again
 export const Route = createFileRoute('/posts')({
   loader: async () => {
     // Using global - harder to test, couples to implementation
-    return queryClient.ensureQueryData(postQueries.list())
+    return queryClient.query(postQueries.list())
   },
 })
 ```
@@ -90,7 +90,7 @@ export function getRouter(auth: RouterContext['auth'] = { user: null, isAuthenti
 export const Route = createFileRoute('/posts')({
   loader: async ({ context: { queryClient } }) => {
     // Context is typed and injected
-    return queryClient.ensureQueryData(postQueries.list())
+    return queryClient.query(postQueries.list())
   },
 })
 ```
@@ -125,9 +125,7 @@ export const Route = createFileRoute('/_authenticated')({
 export const Route = createFileRoute('/_authenticated/dashboard')({
   loader: async ({ context: { queryClient, auth } }) => {
     // We know user is authenticated from parent beforeLoad
-    return queryClient.ensureQueryData(
-      dashboardQueries.forUser(auth.user!.id)
-    )
+    return queryClient.query(dashboardQueries.forUser(auth.user!.id))
   },
 })
 ```

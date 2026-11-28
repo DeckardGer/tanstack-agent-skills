@@ -52,7 +52,7 @@ export const Route = createFileRoute('/dashboard')({
   },
   loaderDeps: ({ search: { period } }) => ({ period }),
   loader: ({ deps, context: { queryClient } }) =>
-    queryClient.ensureQueryData(dashboardQueryOptions(deps)),
+    queryClient.query(dashboardQueryOptions(deps)),
   // No component — it's in the lazy file
 })
 

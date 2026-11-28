@@ -74,7 +74,7 @@ queryClient.invalidateQueries({ queryKey: todoKeys.detail(5) })  // Specific tod
 
 ```tsx
 // Even better: combine with queryOptions for full type safety
-import { queryOptions } from '@tanstack/react-query'
+import { queryOptions, noop } from '@tanstack/react-query'
 
 export const todoQueries = {
   all: () => queryOptions({
@@ -90,7 +90,7 @@ export const todoQueries = {
 
 // Usage
 const { data } = useQuery(todoQueries.detail(5))
-await queryClient.prefetchQuery(todoQueries.detail(5))
+await queryClient.query(todoQueries.detail(5)).catch(noop)
 ```
 
 ## Context

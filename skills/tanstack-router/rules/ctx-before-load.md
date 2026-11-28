@@ -73,7 +73,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 // routes/_auth.tsx — adds user context
 export const Route = createFileRoute('/_auth')({
   beforeLoad: async ({ context }) => {
-    const user = await context.queryClient.ensureQueryData(currentUserQuery())
+    const user = await context.queryClient.query(currentUserQuery())
     if (!user) throw redirect({ to: '/login' })
     return { user } // Now all _auth children have context.user
   },

@@ -12,7 +12,7 @@ Define query configurations with `queryOptions()` and share them between route l
 // Inline query config — duplicated between loader and component, easy to desync
 export const Route = createFileRoute('/posts/$postId')({
   loader: ({ params, context: { queryClient } }) =>
-    queryClient.ensureQueryData({
+    queryClient.query({
       queryKey: ['posts', params.postId],
       queryFn: () => fetchPost(params.postId),
     }),
@@ -46,7 +46,7 @@ const postQueryOptions = (postId: string) =>
 export const Route = createFileRoute('/posts/$postId')({
   loader: async ({ params, context: { queryClient } }) => {
     // Return void — avoids unnecessary type inference on loader return
-    await queryClient.ensureQueryData(postQueryOptions(params.postId))
+    await queryClient.query(postQueryOptions(params.postId))
   },
   component: PostPage,
 })
@@ -86,7 +86,7 @@ export const postCommentsQueryOptions = (postId: string) =>
 
 ## Context
 
-- `queryOptions()` returns a typed config object reusable across `ensureQueryData`, `useSuspenseQuery`, `useQuery`, and `prefetchQuery`
+- `queryOptions()` returns a typed config object reusable across `queryClient.query`, `useSuspenseQuery`, `useQuery`, and `prefetchQuery`
 - Use `async`/`await` in loaders to return `Promise<void>` — this reduces TypeScript inference burden
 - Keep query option factories in separate files to avoid circular imports between routes
 - `useSuspenseQuery` is preferred over `useQuery` when the loader guarantees data exists

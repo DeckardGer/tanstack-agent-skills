@@ -17,7 +17,7 @@ import { AnalyticsWidgets } from './components/AnalyticsWidgets'
 
 export const Route = createFileRoute('/dashboard')({
   loader: async ({ context }) => {
-    return context.queryClient.ensureQueryData(dashboardQueries.stats())
+    return context.queryClient.query(dashboardQueries.stats())
   },
   component: DashboardPage,  // Entire component in main bundle
 })
@@ -42,7 +42,7 @@ import { createFileRoute } from '@tanstack/react-router'
 
 export const Route = createFileRoute('/dashboard')({
   loader: async ({ context }) => {
-    return context.queryClient.ensureQueryData(dashboardQueries.stats())
+    return context.queryClient.query(dashboardQueries.stats())
   },
   // No component - it's in the lazy file
 })

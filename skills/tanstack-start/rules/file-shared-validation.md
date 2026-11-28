@@ -4,7 +4,7 @@
 
 ## Explanation
 
-Validation schemas (Zod, Valibot, etc.) are safe to share between client and server. Define them in dedicated files and reuse them in server function `.inputValidator()`, form validation, and search param validation. This ensures consistent validation rules and types on both sides.
+Validation schemas (Zod, Valibot, etc.) are safe to share between client and server. Define them in dedicated files and reuse them in server function `.validator()`, form validation, and search param validation. This ensures consistent validation rules and types on both sides.
 
 ## Bad Example
 
@@ -12,7 +12,7 @@ Validation schemas (Zod, Valibot, etc.) are safe to share between client and ser
 // Duplicating validation logic
 // server
 export const createUser = createServerFn({ method: 'POST' })
-  .inputValidator((data: { name: string; email: string }) => {
+  .validator((data: { name: string; email: string }) => {
     if (!data.name || data.name.length > 100) throw new Error('Invalid name')
     if (!data.email?.includes('@')) throw new Error('Invalid email')
     return data
@@ -56,7 +56,7 @@ import { createServerFn } from '@tanstack/react-start'
 import { createUserSchema } from './schemas/user.schema'
 
 export const createUser = createServerFn({ method: 'POST' })
-  .inputValidator(createUserSchema)
+  .validator(createUserSchema)
   .handler(async ({ data }) => {
     // data is validated and typed as CreateUserInput
     return db.users.create({ data })
@@ -108,7 +108,7 @@ export const Route = createFileRoute('/posts')({
 ## Context
 
 - Validation schemas contain no server-side code — safe to import on the client
-- Zod schemas can be passed directly to `.inputValidator()` on server functions
+- Zod schemas can be passed directly to `.validator()` on server functions
 - Schemas provide both runtime validation and TypeScript types via `z.infer<typeof schema>`
 - Client-side validation improves UX with instant feedback before server round-trip
 - Server-side validation is still required — client validation can be bypassed

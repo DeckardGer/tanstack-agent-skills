@@ -57,7 +57,7 @@ export const Route = createFileRoute('/dashboard')({
     }
   },
   loader: async ({ context: { queryClient } }) => {
-    await queryClient.ensureQueryData(dashboardQueries.stats())
+    await queryClient.query(dashboardQueries.stats())
   },
   // Component is in lazy file
 })

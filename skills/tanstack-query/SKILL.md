@@ -69,7 +69,7 @@ Comprehensive guidelines for implementing TanStack Query (React Query) patterns 
 - `pf-intent-prefetch` — Prefetch on user intent (hover, focus)
 - `pf-route-prefetch` — Prefetch data during route transitions
 - `pf-stale-time-config` — Set staleTime when prefetching
-- `pf-ensure-query-data` — Use ensureQueryData for conditional prefetching
+- `pf-ensure-query-data` — Use `queryClient.query` with `staleTime: 'static'` to read the cache and fetch only on a miss
 
 ### Infinite Queries (Prefix: `inf-`)
 

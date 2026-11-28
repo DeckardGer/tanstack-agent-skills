@@ -36,14 +36,13 @@ function PostsPage({ posts }: { posts: Post[] }) {
 import {
   dehydrate,
   HydrationBoundary,
-  QueryClient,
-} from '@tanstack/react-query'
+  QueryClient,, noop } from '@tanstack/react-query'
 import { postQueries } from '@/lib/queries'
 
 export default async function PostsPage() {
   const queryClient = new QueryClient()
 
-  await queryClient.prefetchQuery(postQueries.list())
+  await queryClient.query(postQueries.list()).catch(noop)
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
@@ -81,7 +80,7 @@ import { postQueries } from '@/lib/queries'
 export const Route = createFileRoute('/posts')({
   loader: async ({ context: { queryClient } }) => {
     // Prefetch in route loader
-    await queryClient.ensureQueryData(postQueries.list())
+    await queryClient.query(postQueries.list())
   },
   component: PostsPage,
 })
@@ -96,7 +95,7 @@ function PostsPage() {
 
 ```tsx
 // server.tsx
-import { dehydrate, QueryClient } from '@tanstack/react-query'
+import { dehydrate, QueryClient, noop } from '@tanstack/react-query'
 import { renderToString } from 'react-dom/server'
 
 export async function render(url: string) {
@@ -109,10 +108,10 @@ export async function render(url: string) {
   })
 
   // Prefetch required data
-  await queryClient.prefetchQuery({
+  await queryClient.query({
     queryKey: ['posts'],
     queryFn: fetchPosts,
-  })
+  }).catch(noop)
 
   const dehydratedState = dehydrate(queryClient)
 

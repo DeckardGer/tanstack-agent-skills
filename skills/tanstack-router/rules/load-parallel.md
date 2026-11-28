@@ -104,8 +104,8 @@ export const Route = createFileRoute('/posts')({
   loader: async ({ context: { queryClient } }) => {
     // These all start in parallel
     await Promise.all([
-      queryClient.ensureQueryData(postQueries.list()),
-      queryClient.ensureQueryData(categoryQueries.all()),
+      queryClient.query(postQueries.list()),
+      queryClient.query(categoryQueries.all()),
     ])
   },
 })
@@ -115,8 +115,8 @@ export const Route = createFileRoute('/posts/$postId')({
   loader: async ({ params, context: { queryClient } }) => {
     // Runs in parallel with parent loader
     await Promise.all([
-      queryClient.ensureQueryData(postQueries.detail(params.postId)),
-      queryClient.ensureQueryData(commentQueries.forPost(params.postId)),
+      queryClient.query(postQueries.detail(params.postId)),
+      queryClient.query(commentQueries.forPost(params.postId)),
     ])
   },
 })
@@ -128,13 +128,11 @@ export const Route = createFileRoute('/posts/$postId')({
 export const Route = createFileRoute('/posts/$postId')({
   loader: async ({ params, context: { queryClient } }) => {
     // Critical data - await
-    const post = await queryClient.ensureQueryData(
-      postQueries.detail(params.postId)
-    )
+    const post = await queryClient.query(postQueries.detail(params.postId))
 
     // Non-critical - start but don't await (stream in later)
-    queryClient.prefetchQuery(commentQueries.forPost(params.postId))
-    queryClient.prefetchQuery(relatedQueries.forPost(params.postId))
+    queryClient.query(commentQueries.forPost(params.postId)).catch(() => {})
+    queryClient.query(relatedQueries.forPost(params.postId)).catch(() => {})
 
     return { post }
   },

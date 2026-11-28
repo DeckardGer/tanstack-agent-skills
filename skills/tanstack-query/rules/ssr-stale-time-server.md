@@ -13,10 +13,10 @@ When using SSR, set a default `staleTime` above 0 for the server-side `QueryClie
 export async function getServerSideProps() {
   const queryClient = new QueryClient() // staleTime defaults to 0
 
-  await queryClient.prefetchQuery({
+  await queryClient.query({
     queryKey: ['posts'],
     queryFn: fetchPosts,
-  })
+  }).catch(() => {})
 
   return { props: { dehydratedState: dehydrate(queryClient) } }
 }
@@ -45,10 +45,10 @@ export async function getServerSideProps() {
     },
   })
 
-  await queryClient.prefetchQuery({
+  await queryClient.query({
     queryKey: ['posts'],
     queryFn: fetchPosts,
-  })
+  }).catch(() => {})
 
   return { props: { dehydratedState: dehydrate(queryClient) } }
 }

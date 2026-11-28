@@ -69,7 +69,7 @@ function DashboardLayout() {
 // dashboard.stats.tsx — inherits layout and auth from parent
 export const Route = createFileRoute('/dashboard/stats')({
   loader: ({ context: { queryClient } }) =>
-    queryClient.ensureQueryData(statsQueryOptions()),
+    queryClient.query(statsQueryOptions()),
   component: StatsPage,
 })
 ```

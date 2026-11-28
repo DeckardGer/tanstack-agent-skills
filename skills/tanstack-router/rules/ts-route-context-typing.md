@@ -20,7 +20,7 @@ export const Route = createRootRoute({
 export const Route = createFileRoute('/posts')({
   loader: ({ context }) => {
     // context is {} — no type safety, no access to queryClient
-    const posts = context.queryClient.ensureQueryData(postsQuery) // Type error
+    const posts = context.queryClient.query(postsQuery) // Type error
   },
 })
 ```
@@ -56,7 +56,7 @@ const router = createRouter({
 export const Route = createFileRoute('/posts')({
   loader: ({ context: { queryClient } }) => {
     // queryClient is fully typed — autocomplete and type checking work
-    return queryClient.ensureQueryData(postsQueryOptions())
+    return queryClient.query(postsQueryOptions())
   },
 })
 ```

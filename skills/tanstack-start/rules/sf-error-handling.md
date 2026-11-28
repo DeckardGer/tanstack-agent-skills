@@ -11,7 +11,7 @@ Server functions can throw `redirect()` and `notFound()` from `@tanstack/react-r
 ```tsx
 // Returning error objects instead of throwing - loses router integration
 export const getPost = createServerFn()
-  .inputValidator((data: { id: string }) => data)
+  .validator((data: { id: string }) => data)
   .handler(async ({ data }) => {
     const post = await db.posts.findUnique({ where: { id: data.id } })
     if (!post) {
@@ -39,7 +39,7 @@ import { redirect, notFound } from '@tanstack/react-router'
 
 // Use notFound() for missing resources - triggers notFoundComponent
 export const getPost = createServerFn()
-  .inputValidator((data: { id: string }) => data)
+  .validator((data: { id: string }) => data)
   .handler(async ({ data }) => {
     const post = await db.posts.findUnique({ where: { id: data.id } })
     if (!post) {
@@ -79,7 +79,7 @@ export const requireAuthWithReturn = createServerFn()
 import { redirect, isRedirect } from '@tanstack/react-router'
 
 export const performAction = createServerFn({ method: 'POST' })
-  .inputValidator((data: { action: string }) => data)
+  .validator((data: { action: string }) => data)
   .handler(async ({ data }) => {
     try {
       const result = await riskyOperation(data.action)
@@ -100,5 +100,5 @@ export const performAction = createServerFn({ method: 'POST' })
 - `throw notFound()` triggers the nearest `notFoundComponent`
 - Regular thrown errors trigger the nearest `errorComponent`
 - Use `isRedirect()` to distinguish redirects from errors in try/catch blocks
-- Validation errors from `.inputValidator()` are automatically serialized
+- Validation errors from `.validator()` are automatically serialized
 - All imports: `redirect`, `notFound`, `isRedirect` from `@tanstack/react-router`

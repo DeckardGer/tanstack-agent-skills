@@ -189,7 +189,7 @@ When reviewing TanStack code:
 - [ ] Query keys are arrays (`qk-array-structure`)
 - [ ] All dependencies in query keys (`qk-include-dependencies`)
 - [ ] Router types registered (`ts-register-router`)
-- [ ] Loaders use ensureQueryData (`load-ensure-query-data`)
+- [ ] Loaders await `queryClient.query` (`load-ensure-query-data`)
 - [ ] Search params validated (`search-validation`)
 - [ ] Server function inputs validated (`sf-input-validation`)
 - [ ] Mutations invalidate queries (`mut-invalidate-queries`)

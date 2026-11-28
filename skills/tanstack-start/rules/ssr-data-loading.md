@@ -43,7 +43,7 @@ import { createFileRoute } from '@tanstack/react-router'
 
 // Server function handles server-only logic
 const getPosts = createServerFn()
-  .inputValidator((data: { offset: number; limit: number }) => data)
+  .validator((data: { offset: number; limit: number }) => data)
   .handler(async ({ data }) => {
     return db.posts.findMany({
       skip: data.offset,

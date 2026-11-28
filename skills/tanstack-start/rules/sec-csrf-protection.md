@@ -79,7 +79,7 @@ export const startOAuth = createServerFn({ method: 'POST' })
   })
 
 export const handleOAuthCallback = createServerFn()
-  .inputValidator((data: { code: string; state: string }) => data)
+  .validator((data: { code: string; state: string }) => data)
   .handler(async ({ data }) => {
     const session = await useAppSession()
 

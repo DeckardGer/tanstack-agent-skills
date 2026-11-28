@@ -70,7 +70,7 @@ const adminMiddleware = createMiddleware({ type: 'function' })
 // Use the composed chain — logging + auth + admin all applied
 export const deleteUser = createServerFn({ method: 'POST' })
   .middleware([adminMiddleware])
-  .inputValidator(z.object({ userId: z.string() }))
+  .validator(z.object({ userId: z.string() }))
   .handler(async ({ data, context }) => {
     await db.users.delete({ where: { id: data.userId } })
   })

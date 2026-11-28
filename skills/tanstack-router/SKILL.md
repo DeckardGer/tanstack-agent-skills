@@ -57,7 +57,7 @@ Comprehensive guidelines for implementing TanStack Router patterns in React appl
 
 - `load-use-loaders` — Use route loaders for data fetching
 - `load-loader-deps` — Define loaderDeps for cache control
-- `load-ensure-query-data` — Use ensureQueryData with TanStack Query
+- `load-ensure-query-data` — Load with `queryClient.query` in loaders
 - `load-deferred-data` — Split critical and non-critical data
 - `load-error-handling` — Handle loader errors appropriately
 - `load-parallel` — Leverage parallel route loading

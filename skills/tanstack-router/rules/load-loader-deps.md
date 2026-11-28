@@ -59,7 +59,7 @@ export const Route = createFileRoute('/products')({
   validateSearch: productSearchSchema,
   loaderDeps: ({ search: { page, sort } }) => ({ page, sort }),
   loader: ({ deps, context: { queryClient } }) =>
-    queryClient.ensureQueryData(productsQueryOptions(deps)),
+    queryClient.query(productsQueryOptions(deps)),
 })
 ```
 

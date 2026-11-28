@@ -17,7 +17,7 @@ export const getUsers = createServerFn({ method: 'POST' })
 
 // Using GET for a mutation - can be replayed by browser/cache
 export const deleteUser = createServerFn({ method: 'GET' })
-  .inputValidator((data: { id: string }) => data)
+  .validator((data: { id: string }) => data)
   .handler(async ({ data }) => {
     await db.users.delete({ where: { id: data.id } })
     return { success: true }
@@ -36,20 +36,20 @@ export const getUsers = createServerFn()  // GET is default
   })
 
 export const getUser = createServerFn()
-  .inputValidator((data: { id: string }) => data)
+  .validator((data: { id: string }) => data)
   .handler(async ({ data }) => {
     return db.users.findUnique({ where: { id: data.id } })
   })
 
 // POST for mutations - not cached, not replayed
 export const createUser = createServerFn({ method: 'POST' })
-  .inputValidator((data: { name: string; email: string }) => data)
+  .validator((data: { name: string; email: string }) => data)
   .handler(async ({ data }) => {
     return db.users.create({ data })
   })
 
 export const updateUser = createServerFn({ method: 'POST' })
-  .inputValidator((data: { id: string; name: string }) => data)
+  .validator((data: { id: string; name: string }) => data)
   .handler(async ({ data }) => {
     return db.users.update({
       where: { id: data.id },
@@ -58,7 +58,7 @@ export const updateUser = createServerFn({ method: 'POST' })
   })
 
 export const deleteUser = createServerFn({ method: 'POST' })
-  .inputValidator((data: { id: string }) => data)
+  .validator((data: { id: string }) => data)
   .handler(async ({ data }) => {
     await db.users.delete({ where: { id: data.id } })
     return { success: true }
@@ -71,4 +71,4 @@ export const deleteUser = createServerFn({ method: 'POST' })
 - `GET` functions can be called during route preloading and prefetching
 - `POST` functions are never automatically called by the router
 - Use `GET` for route loaders, `POST` for form submissions and mutations
-- Both methods support `.inputValidator()` and `.middleware()`
+- Both methods support `.validator()` and `.middleware()`

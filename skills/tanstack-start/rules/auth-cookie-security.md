@@ -65,7 +65,7 @@ import { createServerFn } from '@tanstack/react-start'
 import { redirect } from '@tanstack/react-router'
 
 export const login = createServerFn({ method: 'POST' })
-  .inputValidator(loginSchema)
+  .validator(loginSchema)
   .handler(async ({ data }) => {
     const user = await verifyCredentials(data.email, data.password)
     if (!user) throw new Error('Invalid credentials')

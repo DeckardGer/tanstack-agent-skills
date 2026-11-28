@@ -184,7 +184,7 @@ Server:
   2. getRouter() creates fresh QueryClient + Router
   3. setupRouterSsrQueryIntegration connects them
   4. Router matches routes, runs loaders
-  5. Loaders call ensureQueryData → data cached
+  5. Loaders call queryClient.query → data cached
   6. Integration auto-dehydrates QueryClient state
   7. HTML + serialized state streamed to client
 

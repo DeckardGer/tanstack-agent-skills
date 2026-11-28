@@ -11,7 +11,7 @@ Every server function that accesses user-specific data or performs mutations mus
 ```tsx
 // Trusting a userId passed from the client
 export const getUserData = createServerFn()
-  .inputValidator((data: { userId: string }) => data)
+  .validator((data: { userId: string }) => data)
   .handler(async ({ data }) => {
     // Anyone can pass any userId! No server-side auth check
     return db.users.findUnique({ where: { id: data.userId } })
@@ -56,7 +56,7 @@ export const getMyProfile = createServerFn()
 
 export const updateMyProfile = createServerFn({ method: 'POST' })
   .middleware([authMiddleware])
-  .inputValidator(z.object({
+  .validator(z.object({
     name: z.string().min(1).max(100),
   }))
   .handler(async ({ data, context }) => {

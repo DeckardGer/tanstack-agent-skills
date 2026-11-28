@@ -76,7 +76,7 @@ export function getRouter() {
 export const Route = createFileRoute('/posts')({
   loader: async ({ context: { queryClient } }) => {
     // Query is the single cache source
-    await queryClient.ensureQueryData(postQueries.all())
+    await queryClient.query(postQueries.all())
     // No return needed - data lives in Query cache
   },
   component: PostsPage,
@@ -156,7 +156,7 @@ export function getRouter() {
 
 // When user hovers a Link:
 // 1. Router triggers preload
-// 2. Loader runs ensureQueryData
+// 2. Loader runs queryClient.query
 // 3. Query checks its cache - fresh? skip fetch. stale? refetch.
 // 4. User clicks - data already in Query cache
 ```

@@ -35,7 +35,7 @@ Guidelines for integrating TanStack Query, Router, and Start together effectivel
 
 ### Data Flow (Prefix: `flow-`)
 
-- `flow-loader-query-pattern` — Use loaders with ensureQueryData
+- `flow-loader-query-pattern` — Use loaders with `queryClient.query`
 - `flow-suspense-query-component` — Use useSuspenseQuery in components
 - `flow-mutations-invalidation` — Coordinate mutations with query invalidation
 - `flow-server-functions-queries` — Use server functions for query functions
